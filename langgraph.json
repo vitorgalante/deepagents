@@ -1,0 +1,14 @@
+{
+    "dependencies": [
+        "."
+    ],
+    "graphs": {
+        "research": "./agent.py:graph",
+        "analyst": "./agents/analyst_agent.py:graph",
+        "code": "./agents/code_agent.py:graph",
+        "writer": "./agents/writer_agent.py:graph",
+        "coordinator": "./agents/coordinator_agent.py:graph"
+    },
+    "env": ".env",
+    "python_version": "3.11"
+}

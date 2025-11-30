@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Serviço do Agente LangGraph
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: langchain-deep-agent
+    ports:
+      - "2024:2024"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - TAVILY_API_KEY=${TAVILY_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
+      - LANGSMITH_PROJECT=${LANGSMITH_PROJECT:-deep-agents-project}
+    env_file:
+      - .env
+    volumes:
+      # Montar código para desenvolvimento (opcional - descomente para hot reload)
+      # - .:/app
+      # Persistir dados do agente (opcional)
+      - agent-data:/app/agent_filesystem
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:2024/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Serviço da UI (opcional - descomente se quiser rodar UI no Docker)
+  # ui:
+  #   build:
+  #     context: ./deep-agents-ui
+  #     dockerfile: Dockerfile
+  #   container_name: deep-agents-ui
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - NEXT_PUBLIC_LANGSMITH_API_KEY=${LANGSMITH_API_KEY:-}
+  #   depends_on:
+  #     - agent
+  #   restart: unless-stopped
+
+volumes:
+  agent-data:
+    driver: local
+
